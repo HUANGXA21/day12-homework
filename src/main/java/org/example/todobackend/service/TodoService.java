@@ -1,7 +1,9 @@
 package org.example.todobackend.service;
 
+import org.example.todobackend.Dto.TodoRequestDto;
 import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
+import org.example.todobackend.utils.ConversionUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -19,7 +21,8 @@ public class TodoService {
         return todoRepository.findAll();
     }
 
-    public Todo create(Todo todo){
+    public Todo create(TodoRequestDto request){
+        Todo todo = ConversionUtil.convertToTodo(request);
         return todoRepository.save(todo);
     }
 }

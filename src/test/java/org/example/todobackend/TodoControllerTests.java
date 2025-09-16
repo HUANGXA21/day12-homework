@@ -2,6 +2,7 @@ package org.example.todobackend;
 
 
 import com.google.gson.Gson;
+import org.example.todobackend.Dto.TodoRequestDto;
 import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,9 +56,9 @@ public class TodoControllerTests {
 
     @Test
     void should_response_one_todo_when_create_todo() throws Exception {
-        Todo todo= new Todo(null,"Buy milk",false);
+        TodoRequestDto requestDto = new TodoRequestDto("Buy milk", false);
         Gson gson = new Gson();
-        String addTodo = gson.toJson(todo);
+        String addTodo = gson.toJson(requestDto);
         MockHttpServletRequestBuilder request = post("/todos")
                 .contentType(MediaType.APPLICATION_JSON).content(addTodo);
 
@@ -66,5 +67,17 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.text").value("Buy milk"))
                 .andExpect(jsonPath("$.done").value(false));
+    }
+
+    @Test
+    void should_response_422_when_create_todo_text_no_content() throws Exception {
+        TodoRequestDto requestDto = new TodoRequestDto("", false);
+        Gson gson = new Gson();
+        String addTodo = gson.toJson(requestDto);
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON).content(addTodo);
+
+        mockMvc.perform(request)
+                .andExpect(status().isUnprocessableEntity());
     }
 }

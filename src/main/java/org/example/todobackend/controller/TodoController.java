@@ -1,9 +1,9 @@
 package org.example.todobackend.controller;
 
+import jakarta.validation.Valid;
+import org.example.todobackend.Dto.TodoRequestDto;
 import org.example.todobackend.entity.Todo;
-import org.example.todobackend.repository.TodoRepository;
 import org.example.todobackend.service.TodoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,8 +25,8 @@ public class TodoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Todo create(@RequestBody Todo todo){
-        return todoService.create(todo);
+    Todo create(@Valid @RequestBody TodoRequestDto request){
+        return todoService.create(request);
     }
 
 }
