@@ -191,5 +191,18 @@ public class TodoControllerTests {
     }
 
 
+    @Test
+    void should_response_404_when_update_todo_is_not_exist() throws Exception {
+        Gson gson = new Gson();
+        TodoRequestDto updateDto = new TodoRequestDto("Buy snacks", true);
+        String updateBody = gson.toJson(updateDto);
+
+        MockHttpServletRequestBuilder updateRequest = put("/todos/" + 123)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateBody);
+
+        mockMvc.perform(updateRequest)
+                .andExpect(status().isNotFound());
+    }
 
 }
