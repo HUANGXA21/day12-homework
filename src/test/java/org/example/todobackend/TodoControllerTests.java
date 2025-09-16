@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -34,11 +35,12 @@ public class TodoControllerTests {
     public void setUp() {
         todoRepository.deleteAll();
     }
+
     @Test
     void should_allow_cors() throws Exception {
         MockHttpServletRequestBuilder request = get("/todos")
-                .header("Access-Control-Request-Method", "GET","POST","PUT","DELETE")
-                .header("Origin","http://localhost:3000");
+                .header("Access-Control-Request-Method", "GET", "POST", "PUT", "DELETE")
+                .header("Origin", "http://localhost:3000");
         mockMvc.perform(request)
                 .andExpect(status().isOk());
     }
@@ -56,7 +58,7 @@ public class TodoControllerTests {
 
     @Test
     void should_response_one_todo_when_index_with_one_todo() throws Exception {
-        Todo todo= new Todo(null,"Buy milk",false);
+        Todo todo = new Todo(null, "Buy milk", false);
         todoRepository.save(todo);
         MockHttpServletRequestBuilder request = get("/todos")
                 .contentType(MediaType.APPLICATION_JSON);
@@ -144,6 +146,7 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy snacks"))
                 .andExpect(jsonPath("$.done").value(true));
     }
+
     @Test
     void should_response_200_when_update_Ignore_surplus_id_in_body() throws Exception {
         TodoRequestDto createDto1 = new TodoRequestDto("Buy milk1", false);
@@ -172,12 +175,12 @@ public class TodoControllerTests {
         String id2 = jsonObject2.get("id").getAsString();
 
         String requestBody = """ 
-        { 
-            "id": "%s",
-            "text": "Buy bread", 
-            "done": true
-        }
-        """.formatted(id2);
+                { 
+                    "id": "%s",
+                    "text": "Buy bread", 
+                    "done": true
+                }
+                """.formatted(id2);
 
         MockHttpServletRequestBuilder updateRequest = put("/todos/" + id1)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -203,6 +206,19 @@ public class TodoControllerTests {
 
         mockMvc.perform(updateRequest)
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void should_response_422_when_update_todo_is_null() throws Exception {
+        String requestBody = """ 
+                {}
+                """;
+        MockHttpServletRequestBuilder updateRequest = put("/todos/" + 123)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody);
+
+        mockMvc.perform(updateRequest)
+                .andExpect(status().isUnprocessableEntity());
     }
 
 }

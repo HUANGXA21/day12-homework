@@ -32,6 +32,9 @@ public class TodoService {
 
     @Transactional
     public Todo update(String id, TodoRequestDto request) {
+        if (request.getDone() == null && request.getText() == null) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY);
+        }
         Todo todo = ConversionUtil.convertToTodoAndId(id, request);
         if (findById(id).isPresent()) {
             return todoRepository.save(todo);
