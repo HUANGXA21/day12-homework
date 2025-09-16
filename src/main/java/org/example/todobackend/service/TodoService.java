@@ -1,5 +1,6 @@
 package org.example.todobackend.service;
 
+import jakarta.transaction.Transactional;
 import org.example.todobackend.Dto.TodoRequestDto;
 import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
@@ -29,6 +30,7 @@ public class TodoService {
         return todoRepository.save(todo);
     }
 
+    @Transactional
     public Todo update(String id,TodoRequestDto request){
         Todo todo = ConversionUtil.convertToTodoAndId(id,request);
         if (findById(id).isPresent()){
