@@ -11,7 +11,7 @@ public class ConversionUtil {
         return new Todo(null, requestDto.getText(), requestDto.getDone());
     }
 
-    public static Todo convertToTodoAndId(String id,TodoRequestDto requestDto) {
+    public static Todo convertToTodoAndId(String id, TodoRequestDto requestDto) {
         if (requestDto == null) {
             return null;
         }

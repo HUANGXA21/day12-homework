@@ -1,6 +1,5 @@
 package org.example.todobackend;
 
-
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -236,9 +235,6 @@ public class TodoControllerTests {
         JsonObject jsonObject = JsonParser.parseString(createdId).getAsJsonObject();
         String id = jsonObject.get("id").getAsString();
 
-        TodoRequestDto updateDto = new TodoRequestDto("Buy snacks", true);
-        String updateBody = gson.toJson(updateDto);
-
         MockHttpServletRequestBuilder updateRequest = delete("/todos/" + id)
                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -248,10 +244,6 @@ public class TodoControllerTests {
 
     @Test
     void should_response_404_when_delete_non_existing_todo() throws Exception {
-        Gson gson = new Gson();
-        TodoRequestDto updateDto = new TodoRequestDto("Buy snacks", true);
-        String updateBody = gson.toJson(updateDto);
-
         MockHttpServletRequestBuilder updateRequest = delete("/todos/" + 12334)
                 .contentType(MediaType.APPLICATION_JSON);
 
