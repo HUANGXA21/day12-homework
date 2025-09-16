@@ -2,6 +2,8 @@ package org.example.todobackend;
 
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.example.todobackend.Dto.TodoRequestDto;
 import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
@@ -104,5 +106,36 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy bread"))
                 .andExpect(jsonPath("$.done").value(false));
     }
+
+    @Test
+    void should_response_200_when_update_todo() throws Exception {
+        TodoRequestDto createDto = new TodoRequestDto("Buy milk", false);
+        Gson gson = new Gson();
+        String createBody = gson.toJson(createDto);
+        String createdId = mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonObject jsonObject = JsonParser.parseString(createdId).getAsJsonObject();
+        String id = jsonObject.get("id").getAsString();
+
+        TodoRequestDto updateDto = new TodoRequestDto("Buy snacks", true);
+        String updateBody = gson.toJson(updateDto);
+
+        MockHttpServletRequestBuilder updateRequest = put("/todos/" + id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateBody);
+
+        mockMvc.perform(updateRequest)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.text").value("Buy snacks"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
+
+
 
 }

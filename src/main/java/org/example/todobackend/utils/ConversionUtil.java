@@ -10,4 +10,11 @@ public class ConversionUtil {
         }
         return new Todo(null, requestDto.getText(), requestDto.getDone());
     }
+
+    public static Todo convertToTodoAndId(String id,TodoRequestDto requestDto) {
+        if (requestDto == null) {
+            return null;
+        }
+        return new Todo(id, requestDto.getText(), requestDto.getDone());
+    }
 }

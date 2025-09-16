@@ -28,5 +28,9 @@ public class TodoController {
     Todo create(@Valid @RequestBody TodoRequestDto request){
         return todoService.create(request);
     }
-
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    Todo update(@PathVariable String id, @RequestBody TodoRequestDto request){
+        return todoService.update(id,request);
+    }
 }
