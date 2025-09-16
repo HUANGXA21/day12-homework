@@ -1,9 +1,8 @@
-package org.example.todobackend.controller;
+package org.example.todobackend.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 

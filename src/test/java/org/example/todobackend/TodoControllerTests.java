@@ -1,7 +1,7 @@
 package org.example.todobackend;
 
 
-import org.example.todobackend.controller.Todo;
+import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
