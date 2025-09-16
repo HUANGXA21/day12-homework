@@ -25,15 +25,15 @@ public class TodoService {
         return todoRepository.findAll();
     }
 
-    public Todo create(TodoRequestDto request){
+    public Todo create(TodoRequestDto request) {
         Todo todo = ConversionUtil.convertToTodo(request);
         return todoRepository.save(todo);
     }
 
     @Transactional
-    public Todo update(String id,TodoRequestDto request){
-        Todo todo = ConversionUtil.convertToTodoAndId(id,request);
-        if (findById(id).isPresent()){
+    public Todo update(String id, TodoRequestDto request) {
+        Todo todo = ConversionUtil.convertToTodoAndId(id, request);
+        if (findById(id).isPresent()) {
             return todoRepository.save(todo);
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -45,5 +45,10 @@ public class TodoService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return todo;
+    }
+
+    public void delete(String id) {
+        findById(id);
+        todoRepository.deleteById(id);
     }
 }
