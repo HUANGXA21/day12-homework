@@ -221,4 +221,28 @@ public class TodoControllerTests {
                 .andExpect(status().isUnprocessableEntity());
     }
 
+    @Test
+    void should_response_204_when_delete_todo() throws Exception {
+        TodoRequestDto createDto = new TodoRequestDto("Buy milk", false);
+        Gson gson = new Gson();
+        String createBody = gson.toJson(createDto);
+        String createdId = mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonObject jsonObject = JsonParser.parseString(createdId).getAsJsonObject();
+        String id = jsonObject.get("id").getAsString();
+
+        TodoRequestDto updateDto = new TodoRequestDto("Buy snacks", true);
+        String updateBody = gson.toJson(updateDto);
+
+        MockHttpServletRequestBuilder updateRequest = delete("/todos/" + id)
+                .contentType(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(updateRequest)
+                .andExpect(status().isNoContent());
+    }
 }
