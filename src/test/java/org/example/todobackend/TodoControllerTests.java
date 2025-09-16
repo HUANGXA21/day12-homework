@@ -144,6 +144,51 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy snacks"))
                 .andExpect(jsonPath("$.done").value(true));
     }
+    @Test
+    void should_response_200_when_update_Ignore_surplus_id_in_body() throws Exception {
+        TodoRequestDto createDto1 = new TodoRequestDto("Buy milk1", false);
+        TodoRequestDto createDto2 = new TodoRequestDto("Buy milk2", false);
+        Gson gson = new Gson();
+        String createBody1 = gson.toJson(createDto1);
+        String createBody2 = gson.toJson(createDto2);
+        String createdId1 = mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody1))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonObject jsonObject1 = JsonParser.parseString(createdId1).getAsJsonObject();
+        String id1 = jsonObject1.get("id").getAsString();
+
+        String createdId2 = mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody2))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonObject jsonObject2 = JsonParser.parseString(createdId2).getAsJsonObject();
+        String id2 = jsonObject2.get("id").getAsString();
+
+        String requestBody = """ 
+        { 
+            "id": "%s",
+            "text": "Buy bread", 
+            "done": true
+        }
+        """.formatted(id2);
+
+        MockHttpServletRequestBuilder updateRequest = put("/todos/" + id1)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody);
+
+        mockMvc.perform(updateRequest)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id1))
+                .andExpect(jsonPath("$.text").value("Buy bread"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
 
 
 
