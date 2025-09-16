@@ -35,6 +35,15 @@ public class TodoControllerTests {
         todoRepository.deleteAll();
     }
     @Test
+    void should_allow_cors() throws Exception {
+        MockHttpServletRequestBuilder request = get("/todos")
+                .header("Access-Control-Request-Method", "GET","POST","PUT","DELETE")
+                .header("Origin","http://localhost:3000");
+        mockMvc.perform(request)
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void should_response_empty_list_when_index_with_no_any_todo() throws Exception {
         MockHttpServletRequestBuilder request = get("/todos")
                 .contentType(MediaType.APPLICATION_JSON);
