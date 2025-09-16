@@ -1,6 +1,7 @@
 package org.example.todobackend;
 
 
+import com.google.gson.Gson;
 import org.example.todobackend.entity.Todo;
 import org.example.todobackend.repository.TodoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -50,7 +51,20 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$[0].id").exists())
                 .andExpect(jsonPath("$[0].text").value("Buy milk"))
                 .andExpect(jsonPath("$[0].done").value(false));
+    }
 
+    @Test
+    void should_response_one_todo_when_create_todo() throws Exception {
+        Todo todo= new Todo(null,"Buy milk",false);
+        Gson gson = new Gson();
+        String addTodo = gson.toJson(todo);
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON).content(addTodo);
 
+        mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false));
     }
 }
