@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -24,6 +25,9 @@ public class TodoControllerTests {
 
     @Autowired
     private TodoRepository todoRepository;
+    @Autowired
+    private StringHttpMessageConverter stringHttpMessageConverter;
+
     @BeforeEach
     public void setUp() {
         todoRepository.deleteAll();
@@ -80,4 +84,25 @@ public class TodoControllerTests {
         mockMvc.perform(request)
                 .andExpect(status().isUnprocessableEntity());
     }
+
+    @Test
+    void should_response_201_when_create_todo_Ignore_client_sent_id() throws Exception {
+
+        String requestBody = """ 
+                { 
+                    "id": "client-sent",
+                    "text": "Buy bread", 
+                    "done": false
+                    }
+                """;
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON).content(requestBody);
+
+        mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy bread"))
+                .andExpect(jsonPath("$.done").value(false));
+    }
+
 }
