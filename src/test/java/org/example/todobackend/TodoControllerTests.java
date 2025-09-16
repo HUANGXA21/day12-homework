@@ -3,6 +3,7 @@ package org.example.todobackend;
 
 import org.example.todobackend.controller.Todo;
 import org.example.todobackend.repository.TodoRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,6 +22,10 @@ public class TodoControllerTests {
 
     @Autowired
     private TodoRepository todoRepository;
+    @BeforeEach
+    public void setUp() {
+        todoRepository.deleteAll();
+    }
     @Test
     void should_response_empty_list_when_index_with_no_any_todo() throws Exception {
         MockHttpServletRequestBuilder request = get("/todos")
